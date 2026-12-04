@@ -1,240 +1,229 @@
 "use client";
 
-import { motion, AnimatePresence, useScroll } from "framer-motion";
-import Link from "next/link";
+import {
+    AnimatePresence,
+    motion,
+    useMotionValueEvent,
+    useScroll,
+    useSpring,
+} from "framer-motion";
+import { useEffect, useState } from "react";
+import { navLinks, profile, socials } from "@/lib/data";
 import { useTheme } from "./ThemeProvider";
-import { useState, useEffect } from "react";
-
-const navLinks = [
-    { href: "#about", label: "About" },
-    { href: "#skills", label: "Skills" },
-    { href: "#projects", label: "Projects" },
-    { href: "#experience", label: "Experience" },
-    { href: "#contact", label: "Contact" },
-];
+import { ArrowUpRight, Moon, Sun } from "./ui/Icons";
+import { ease } from "./ui/Reveal";
 
 export default function Header() {
-    const { theme, setTheme } = useTheme();
-    const [isScrolled, setIsScrolled] = useState(false);
-    const [isOpen, setIsOpen] = useState(false);
-    const { scrollYProgress } = useScroll();
+    const { theme, toggleTheme } = useTheme();
+    const [scrolled, setScrolled] = useState(false);
+    const [hidden, setHidden] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [active, setActive] = useState<string>("");
+    const { scrollY, scrollYProgress } = useScroll();
+    const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
 
+    useMotionValueEvent(scrollY, "change", (y) => {
+        const prev = scrollY.getPrevious() ?? 0;
+        setScrolled(y > 24);
+        setHidden(y > prev && y > 600 && !open);
+    });
+
+    // Highlight the section currently in view.
     useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20);
-        };
-
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
+        const io = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((e) => {
+                    if (e.isIntersecting) setActive(e.target.id);
+                });
+            },
+            { rootMargin: "-45% 0px -50% 0px" },
+        );
+        ["top", ...navLinks.map((l) => l.id)].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) io.observe(el);
+        });
+        return () => io.disconnect();
     }, []);
 
-    const handleNav = (href: string) => {
-        setIsOpen(false);
-        if (!href.startsWith("#")) return;
-        const el = document.getElementById(href.replace("#", ""));
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    useEffect(() => {
+        document.body.style.overflow = open ? "hidden" : "";
+    }, [open]);
+
+    const go = (id: string) => {
+        setOpen(false);
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     };
 
     return (
-        <motion.header
-            initial={{ y: -100 }}
-            animate={{ y: 0 }}
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-                isScrolled
-                    ? "bg-base-100/80 backdrop-blur-xl shadow-lg"
-                    : "bg-transparent"
-            }`}
-        >
+        <>
             <motion.div
-                className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-accent to-secondary"
-                style={{ scaleX: scrollYProgress, transformOrigin: "left" }}
+                className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-gradient-to-r from-primary via-secondary to-accent"
+                style={{ scaleX: progress }}
             />
-            <div className="container mx-auto px-4">
-                <div className="flex items-center justify-between h-16">
-                    {/* Logo */}
-                    <Link
-                        href="/"
-                        className="text-2xl font-display font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
+            <motion.header
+                initial={{ y: -80, opacity: 0 }}
+                animate={{ y: hidden ? -100 : 0, opacity: 1 }}
+                transition={{ duration: 0.6, ease }}
+                className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4"
+            >
+                <nav
+                    className={`flex w-full max-w-shell items-center justify-between gap-4 rounded-full border px-3 py-2 transition-all duration-500 ${
+                        scrolled
+                            ? "border-line bg-bg/70 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+                            : "border-transparent bg-transparent"
+                    }`}
+                >
+                    <button
+                        onClick={() => go("top")}
+                        className="group flex items-center gap-2.5 rounded-full pl-1 pr-3"
+                        aria-label="Back to top"
                     >
-                        Biruk.
-                    </Link>
+                        <span className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-fg font-display text-sm font-bold text-bg">
+                            <span className="transition-transform duration-500 group-hover:-translate-y-8">
+                                BG
+                            </span>
+                            <span className="absolute translate-y-8 transition-transform duration-500 group-hover:translate-y-0">
+                                ↑
+                            </span>
+                        </span>
+                        <span className="hidden font-display text-base font-semibold tracking-tight sm:block">
+                            {profile.short}
+                            <span className="text-primary">.</span>
+                        </span>
+                    </button>
 
-                    <nav className="hidden md:flex items-center gap-6">
-                        <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-base-200 border border-base-300 text-sm">
-                            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                            Available for collaboration
-                        </div>
+                    <ul className="hidden items-center gap-1 rounded-full border border-line bg-card/50 p-1 md:flex">
                         {navLinks.map((link) => (
-                            <button
-                                key={link.href}
-                                onClick={() => handleNav(link.href)}
-                                className="relative text-sm font-medium text-base-content/80 hover:text-primary transition-colors"
-                            >
-                                <span>{link.label}</span>
-                                <motion.span
-                                    layoutId="nav-underline"
-                                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-primary via-secondary to-accent origin-left scale-x-0"
-                                    initial={false}
-                                    whileHover={{ scaleX: 1 }}
-                                    style={{ transformOrigin: "left" }}
-                                />
-                            </button>
+                            <li key={link.id}>
+                                <button
+                                    onClick={() => go(link.id)}
+                                    className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                                        active === link.id
+                                            ? "text-bg"
+                                            : "text-muted hover:text-fg"
+                                    }`}
+                                >
+                                    {active === link.id && (
+                                        <motion.span
+                                            layoutId="nav-pill"
+                                            className="absolute inset-0 -z-0 rounded-full bg-fg"
+                                            transition={{
+                                                type: "spring",
+                                                stiffness: 380,
+                                                damping: 30,
+                                            }}
+                                        />
+                                    )}
+                                    <span className="relative z-10">{link.label}</span>
+                                </button>
+                            </li>
                         ))}
-                        <div className="flex items-center gap-3">
-                            <button
-                                onClick={() =>
-                                    setTheme(
-                                        theme === "dark" ? "light" : "dark",
-                                    )
-                                }
-                                className="btn btn-ghost btn-sm border border-base-300"
-                                aria-label="Toggle theme"
-                            >
-                                {theme === "dark" ? (
-                                    <svg
-                                        className="w-4 h-4 text-accent"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-                                        />
-                                    </svg>
-                                ) : (
-                                    <svg
-                                        className="w-4 h-4 text-primary"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-                                        />
-                                    </svg>
-                                )}
-                            </button>
-                            <Link
-                                href="#contact"
-                                className="btn btn-primary btn-sm shadow-ring"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    handleNav("#contact");
-                                }}
-                            >
-                                Book a call
-                            </Link>
-                        </div>
-                    </nav>
+                    </ul>
 
-                    <div className="md:hidden flex items-center gap-2">
+                    <div className="flex items-center gap-2">
                         <button
-                            onClick={() =>
-                                setTheme(theme === "dark" ? "light" : "dark")
-                            }
-                            className="p-2 rounded-lg hover:bg-base-200 transition-colors"
-                            aria-label="Toggle theme"
+                            onClick={toggleTheme}
+                            className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-full border border-line bg-card/50 text-fg transition-colors hover:border-fg/30"
+                            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
                         >
-                            {theme === "dark" ? (
-                                <svg
-                                    className="w-5 h-5 text-accent"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
+                            <AnimatePresence mode="wait" initial={false}>
+                                <motion.span
+                                    key={theme}
+                                    initial={{ y: 20, rotate: -90, opacity: 0 }}
+                                    animate={{ y: 0, rotate: 0, opacity: 1 }}
+                                    exit={{ y: -20, rotate: 90, opacity: 0 }}
+                                    transition={{ duration: 0.3 }}
                                 >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-                                    />
-                                </svg>
-                            ) : (
-                                <svg
-                                    className="w-5 h-5 text-primary"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-                                    />
-                                </svg>
-                            )}
+                                    {theme === "dark" ? (
+                                        <Sun className="h-[18px] w-[18px]" />
+                                    ) : (
+                                        <Moon className="h-[18px] w-[18px]" />
+                                    )}
+                                </motion.span>
+                            </AnimatePresence>
                         </button>
                         <button
-                            className="p-2 rounded-lg hover:bg-base-200 transition-colors"
-                            aria-label="Open menu"
-                            onClick={() => setIsOpen((prev) => !prev)}
+                            onClick={() => go("contact")}
+                            className="btn btn-primary hidden !py-2.5 !px-5 sm:inline-flex"
                         >
-                            <svg
-                                className="w-6 h-6"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d={
-                                        isOpen
-                                            ? "M6 18L18 6M6 6l12 12"
-                                            : "M4 6h16M4 12h16M4 18h16"
-                                    }
-                                />
-                            </svg>
+                            Let&apos;s talk
+                            <ArrowUpRight className="h-4 w-4" />
+                        </button>
+                        <button
+                            onClick={() => setOpen((o) => !o)}
+                            className="relative grid h-10 w-10 place-items-center rounded-full border border-line bg-card/50 md:hidden"
+                            aria-label={open ? "Close menu" : "Open menu"}
+                            aria-expanded={open}
+                        >
+                            <span
+                                className={`absolute h-[1.5px] w-4 bg-fg transition-transform duration-300 ${open ? "rotate-45" : "-translate-y-[3px]"}`}
+                            />
+                            <span
+                                className={`absolute h-[1.5px] w-4 bg-fg transition-transform duration-300 ${open ? "-rotate-45" : "translate-y-[3px]"}`}
+                            />
                         </button>
                     </div>
-                </div>
-            </div>
+                </nav>
+            </motion.header>
 
             <AnimatePresence>
-                {isOpen && (
+                {open && (
                     <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="md:hidden bg-base-100/95 backdrop-blur-lg border-t border-base-200"
+                        initial={{ clipPath: "circle(0% at calc(100% - 44px) 40px)" }}
+                        animate={{ clipPath: "circle(150% at calc(100% - 44px) 40px)" }}
+                        exit={{ clipPath: "circle(0% at calc(100% - 44px) 40px)" }}
+                        transition={{ duration: 0.7, ease }}
+                        className="fixed inset-0 z-40 flex flex-col justify-between bg-bg px-6 pb-10 pt-28 md:hidden"
                     >
-                        <div className="container mx-auto px-4 py-4 space-y-3">
-                            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-base-200">
-                                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                                Available for collaboration
-                            </div>
-                            {navLinks.map((link) => (
-                                <button
-                                    key={link.href}
-                                    onClick={() => handleNav(link.href)}
-                                    className="w-full text-left px-3 py-2 rounded-lg bg-base-200 hover:bg-base-300 transition-colors"
+                        <div className="pointer-events-none absolute -right-20 top-20 h-72 w-72 rounded-full bg-primary/25 blur-3xl" />
+                        <ul className="relative space-y-2">
+                            {navLinks.map((link, i) => (
+                                <motion.li
+                                    key={link.id}
+                                    initial={{ opacity: 0, y: 30 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: 0.15 + i * 0.06, duration: 0.6, ease }}
                                 >
-                                    {link.label}
-                                </button>
+                                    <button
+                                        onClick={() => go(link.id)}
+                                        className="flex w-full items-baseline gap-4 border-b border-line py-4 text-left"
+                                    >
+                                        <span className="font-mono text-xs text-primary">
+                                            0{i + 1}
+                                        </span>
+                                        <span className="font-display text-4xl font-semibold tracking-tight">
+                                            {link.label}
+                                        </span>
+                                    </button>
+                                </motion.li>
                             ))}
-                            <Link
-                                href="#contact"
-                                className="btn btn-primary w-full"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    handleNav("#contact");
-                                }}
-                            >
-                                Book a call
-                            </Link>
-                        </div>
+                        </ul>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.5 }}
+                            className="relative space-y-4"
+                        >
+                            <a href={`mailto:${profile.email}`} className="block text-lg font-medium">
+                                {profile.email}
+                            </a>
+                            <div className="flex gap-3">
+                                {socials.map((s) => (
+                                    <a
+                                        key={s.name}
+                                        href={s.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="chip"
+                                    >
+                                        {s.name}
+                                    </a>
+                                ))}
+                            </div>
+                        </motion.div>
                     </motion.div>
                 )}
             </AnimatePresence>
-        </motion.header>
+        </>
     );
 }

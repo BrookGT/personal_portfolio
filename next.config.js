@@ -1,16 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     reactStrictMode: true,
-    swcMinify: true,
+    distDir: process.env.NEXT_DIST_DIR || ".next",
+    poweredByHeader: false,
+    compress: true,
     images: {
-        domains: ["github.com", "raw.githubusercontent.com"],
-        unoptimized: true,
+        formats: ["image/webp"],
+        deviceSizes: [640, 828, 1080, 1200, 1600],
+        imageSizes: [96, 160, 256, 384],
+        minimumCacheTTL: 60 * 60 * 24 * 30,
     },
-    typescript: {
-        ignoreBuildErrors: false,
-    },
-    eslint: {
-        ignoreDuringBuilds: false,
+    experimental: {
+        optimizePackageImports: ["framer-motion"],
     },
 };
 

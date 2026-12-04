@@ -1,119 +1,68 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `hsl(var(--${name}) / <alpha-value>)`;
+
 module.exports = {
+    darkMode: "class",
     content: [
-        "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
         "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
         "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/lib/**/*.{js,ts}",
     ],
     theme: {
         extend: {
             fontFamily: {
-                sans: ["Inter", "sans-serif"],
-                heading: ["Poppins", "sans-serif"],
+                sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+                display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+                serif: ["var(--font-serif)", "Georgia", "serif"],
             },
             colors: {
-                border: "hsl(var(--border))",
-                input: "hsl(var(--input))",
-                ring: "hsl(var(--ring))",
-                background: "hsl(var(--background))",
-                foreground: "hsl(var(--foreground))",
-                primary: {
-                    DEFAULT: "hsl(var(--primary))",
-                    foreground: "hsl(var(--primary-foreground))",
-                },
-                secondary: {
-                    DEFAULT: "hsl(var(--secondary))",
-                    foreground: "hsl(var(--secondary-foreground))",
-                },
-                destructive: {
-                    DEFAULT: "hsl(var(--destructive))",
-                    foreground: "hsl(var(--destructive-foreground))",
-                },
-                muted: {
-                    DEFAULT: "hsl(var(--muted))",
-                    foreground: "hsl(var(--muted-foreground))",
-                },
-                accent: {
-                    DEFAULT: "hsl(var(--accent))",
-                    foreground: "hsl(var(--accent-foreground))",
-                },
-                popover: {
-                    DEFAULT: "hsl(var(--popover))",
-                    foreground: "hsl(var(--popover-foreground))",
-                },
-                card: {
-                    DEFAULT: "hsl(var(--card))",
-                    foreground: "hsl(var(--card-foreground))",
-                },
+                bg: token("bg"),
+                fg: token("fg"),
+                muted: token("muted"),
+                subtle: token("subtle"),
+                card: token("card"),
+                line: token("line"),
+                primary: token("primary"),
+                secondary: token("secondary"),
+                accent: token("accent"),
             },
-            borderRadius: {
-                lg: "var(--radius)",
-                md: "calc(var(--radius) - 2px)",
-                sm: "calc(var(--radius) - 4px)",
-            },
-            animation: {
-                "fade-in": "fade-in 0.5s ease-in-out",
-                "slide-up": "slide-up 0.5s ease-out",
-                "slide-down": "slide-down 0.5s ease-out",
-                "slide-left": "slide-left 0.5s ease-out",
-                "slide-right": "slide-right 0.5s ease-out",
-                progress: "progress 1s ease-in-out",
+            maxWidth: {
+                shell: "76rem",
             },
             keyframes: {
-                "fade-in": {
-                    "0%": { opacity: "0" },
-                    "100%": { opacity: "1" },
+                marquee: {
+                    from: { transform: "translateX(0)" },
+                    to: { transform: "translateX(-50%)" },
                 },
-                "slide-up": {
-                    "0%": { transform: "translateY(20px)", opacity: "0" },
-                    "100%": { transform: "translateY(0)", opacity: "1" },
+                "spin-slow": {
+                    to: { transform: "rotate(360deg)" },
                 },
-                "slide-down": {
-                    "0%": { transform: "translateY(-20px)", opacity: "0" },
-                    "100%": { transform: "translateY(0)", opacity: "1" },
+                aurora: {
+                    "0%, 100%": { transform: "translate3d(0,0,0) scale(1)" },
+                    "33%": { transform: "translate3d(8%, -6%, 0) scale(1.15)" },
+                    "66%": { transform: "translate3d(-6%, 6%, 0) scale(0.92)" },
                 },
-                "slide-left": {
-                    "0%": { transform: "translateX(20px)", opacity: "0" },
-                    "100%": { transform: "translateX(0)", opacity: "1" },
+                float: {
+                    "0%, 100%": { transform: "translateY(0)" },
+                    "50%": { transform: "translateY(-10px)" },
                 },
-                "slide-right": {
-                    "0%": { transform: "translateX(-20px)", opacity: "0" },
-                    "100%": { transform: "translateX(0)", opacity: "1" },
+                shimmer: {
+                    from: { backgroundPosition: "200% 0" },
+                    to: { backgroundPosition: "-200% 0" },
                 },
-                progress: {
-                    "0%": { width: "0%" },
-                    "100%": { width: "var(--progress)" },
+                ping2: {
+                    "75%, 100%": { transform: "scale(2.4)", opacity: "0" },
                 },
+            },
+            animation: {
+                marquee: "marquee var(--marquee-speed, 40s) linear infinite",
+                "spin-slow": "spin-slow 8s linear infinite",
+                aurora: "aurora 18s ease-in-out infinite",
+                float: "float 6s ease-in-out infinite",
+                shimmer: "shimmer 6s linear infinite",
+                ping2: "ping2 1.8s cubic-bezier(0,0,0.2,1) infinite",
             },
         },
     },
-    plugins: [require("daisyui")],
-    daisyui: {
-        themes: [
-            {
-                light: {
-                    ...require("daisyui/src/theming/themes")["light"],
-                    primary: "#8B5CF6",
-                    secondary: "#3B82F6",
-                    accent: "#2563EB",
-                    neutral: "#1F2937",
-                    "base-100": "#FFFFFF",
-                    "base-200": "#F5F5F5",
-                    "base-300": "#E5E7EB",
-                    "base-content": "#1F2937",
-                },
-                dark: {
-                    ...require("daisyui/src/theming/themes")["dark"],
-                    primary: "#A78BFA",
-                    secondary: "#60A5FA",
-                    accent: "#3B82F6",
-                    neutral: "#E5E7EB",
-                    "base-100": "#111827",
-                    "base-200": "#1F2937",
-                    "base-300": "#374151",
-                    "base-content": "#F9FAFB",
-                },
-            },
-        ],
-    },
+    plugins: [],
 };

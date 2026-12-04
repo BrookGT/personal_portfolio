@@ -2,111 +2,245 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------ */
+/*  Design tokens                                                      */
+/* ------------------------------------------------------------------ */
 @layer base {
     :root {
-        --background: 214 32% 96%;
-        --foreground: 220 27% 12%;
+        --bg: 40 23% 97%;
+        --fg: 240 14% 7%;
+        --muted: 240 5% 38%;
+        --subtle: 240 5% 92%;
         --card: 0 0% 100%;
-        --card-foreground: 220 27% 12%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 220 27% 12%;
-        --primary: 166 72% 40%; /* emerald */
-        --primary-foreground: 150 100% 96%;
-        --secondary: 196 83% 44%; /* cyan */
-        --secondary-foreground: 210 40% 98%;
-        --muted: 216 32% 92%;
-        --muted-foreground: 221 17% 42%;
-        --accent: 32 94% 52%; /* amber */
-        --accent-foreground: 24 100% 12%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 215 28% 84%;
-        --input: 215 28% 84%;
-        --ring: 166 72% 40%;
-        --radius: 0.75rem;
+        --line: 240 6% 87%;
+        --primary: 252 83% 60%;
+        --secondary: 192 92% 40%;
+        --accent: 84 80% 38%;
+        --grid: 240 10% 20%;
+        --noise-opacity: 0.035;
+        color-scheme: light;
     }
 
     .dark {
-        --background: 222 47% 6%;
-        --foreground: 210 40% 96%;
-        --card: 224 45% 9%;
-        --card-foreground: 210 40% 96%;
-        --popover: 224 45% 9%;
-        --popover-foreground: 210 40% 96%;
-        --primary: 166 72% 45%;
-        --primary-foreground: 150 100% 96%;
-        --secondary: 196 83% 60%;
-        --secondary-foreground: 222 47% 6%;
-        --muted: 224 35% 15%;
-        --muted-foreground: 215 20% 68%;
-        --accent: 32 94% 60%;
-        --accent-foreground: 222 47% 6%;
-        --destructive: 0 72% 45%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 224 35% 16%;
-        --input: 224 35% 16%;
-        --ring: 166 72% 45%;
+        --bg: 240 12% 4%;
+        --fg: 240 10% 96%;
+        --muted: 240 5% 64%;
+        --subtle: 240 8% 10%;
+        --card: 240 9% 7%;
+        --line: 240 7% 15%;
+        --primary: 252 100% 74%;
+        --secondary: 189 95% 62%;
+        --accent: 78 100% 64%;
+        --grid: 240 10% 80%;
+        --noise-opacity: 0.05;
+        color-scheme: dark;
     }
-}
 
-@layer base {
-    * {
-        @apply border-border;
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
     }
+
     body {
-        @apply bg-background text-foreground;
-        background-image: radial-gradient(circle at 20% 20%,
-                rgba(20, 184, 166, 0.08),
-                transparent 35%),
-            radial-gradient(circle at 80% 0%, rgba(245, 158, 11, 0.12), transparent 25%),
-            linear-gradient(135deg, rgba(17, 24, 39, 0.05), rgba(17, 24, 39, 0));
+        @apply bg-bg text-fg font-sans antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: hidden;
+    }
+
+    section[id] {
+        scroll-margin-top: 5rem;
+    }
+
+    ::selection {
+        background: hsl(var(--primary) / 0.35);
+        color: hsl(var(--fg));
+    }
+
+    :focus-visible {
+        outline: 2px solid hsl(var(--primary));
+        outline-offset: 3px;
+        border-radius: 8px;
+    }
+
+    /* Slim scrollbar */
+    ::-webkit-scrollbar {
+        width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+        background: hsl(var(--bg));
+    }
+    ::-webkit-scrollbar-thumb {
+        background: hsl(var(--line));
+        border-radius: 999px;
+        border: 2px solid hsl(var(--bg));
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: hsl(var(--muted) / 0.6);
     }
 }
 
+/* ------------------------------------------------------------------ */
+/*  Components                                                         */
+/* ------------------------------------------------------------------ */
 @layer components {
-    .section-padding {
-        @apply py-16 md:py-24;
+    .shell {
+        @apply mx-auto w-full max-w-shell px-5 sm:px-8;
     }
 
-    .container-custom {
-        @apply container mx-auto px-4 sm:px-6 lg:px-8;
+    .section {
+        @apply relative py-24 md:py-32;
     }
 
-    .container-shell {
-        @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    .eyebrow {
+        @apply inline-flex items-center gap-2 rounded-full border border-line bg-card/60 px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-muted backdrop-blur;
     }
 
-    .glass-panel {
-        @apply bg-base-100/70 backdrop-blur-xl border border-base-200 shadow-xl;
+    .text-gradient {
+        background-image: linear-gradient(
+            100deg,
+            hsl(var(--primary)) 0%,
+            hsl(var(--secondary)) 50%,
+            hsl(var(--primary)) 100%
+        );
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
     }
 
-    .pill {
-        @apply inline-flex items-center gap-2 rounded-full px-4 py-2 bg-base-200 text-sm font-medium border border-base-300;
+    .card {
+        @apply relative rounded-3xl border border-line bg-card/70 backdrop-blur-sm;
     }
 
-    .grid-lines {
-        position: relative;
+    /* Mouse-tracked spotlight (set --mx / --my from JS) */
+    .spotlight {
+        @apply relative isolate overflow-hidden;
     }
-
-    .grid-lines::before {
+    .spotlight::before {
         content: "";
         position: absolute;
         inset: 0;
-        background-image: linear-gradient(
-                rgba(148, 163, 184, 0.08) 1px,
-                transparent 1px
-            ),
-            linear-gradient(
-                90deg,
-                rgba(148, 163, 184, 0.08) 1px,
-                transparent 1px
-            );
-        background-size: 120px 120px;
-        mask-image: radial-gradient(circle at center, black, transparent 70%);
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        background: radial-gradient(
+            420px circle at var(--mx, 50%) var(--my, 50%),
+            hsl(var(--primary) / 0.14),
+            transparent 45%
+        );
         pointer-events: none;
     }
+    .spotlight::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        background: radial-gradient(
+            300px circle at var(--mx, 50%) var(--my, 50%),
+            hsl(var(--primary) / 0.7),
+            hsl(var(--secondary) / 0.35) 40%,
+            transparent 70%
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+    .spotlight:hover::before,
+    .spotlight:hover::after {
+        opacity: 1;
+    }
 
-    .shadow-ring {
-        box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.2), 0 20px 60px rgba(0, 0, 0, 0.12);
+    .btn {
+        @apply relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold transition-[transform,box-shadow,background-color,color,border-color] duration-300;
+    }
+    .btn-primary {
+        @apply bg-fg text-bg;
+        box-shadow: 0 10px 40px -10px hsl(var(--primary) / 0.6);
+    }
+    .btn-primary:hover {
+        box-shadow: 0 16px 50px -12px hsl(var(--primary) / 0.85);
+    }
+    .btn-ghost {
+        @apply border border-line bg-card/50 text-fg backdrop-blur hover:border-fg/30;
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle/70 px-3 py-1 text-xs font-medium text-fg/80;
+    }
+
+    .grid-bg {
+        background-image: linear-gradient(
+                hsl(var(--grid) / 0.07) 1px,
+                transparent 1px
+            ),
+            linear-gradient(90deg, hsl(var(--grid) / 0.07) 1px, transparent 1px);
+        background-size: 64px 64px;
+    }
+
+    .mask-radial {
+        -webkit-mask-image: radial-gradient(
+            ellipse 70% 60% at 50% 40%,
+            #000 30%,
+            transparent 100%
+        );
+        mask-image: radial-gradient(
+            ellipse 70% 60% at 50% 40%,
+            #000 30%,
+            transparent 100%
+        );
+    }
+
+    .mask-fade-x {
+        -webkit-mask-image: linear-gradient(
+            90deg,
+            transparent,
+            #000 12%,
+            #000 88%,
+            transparent
+        );
+        mask-image: linear-gradient(
+            90deg,
+            transparent,
+            #000 12%,
+            #000 88%,
+            transparent
+        );
+    }
+
+    .noise {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        pointer-events: none;
+        opacity: var(--noise-opacity);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .conic-ring {
+        background: conic-gradient(
+            from 0deg,
+            hsl(var(--primary)),
+            hsl(var(--secondary)),
+            hsl(var(--accent)),
+            hsl(var(--primary))
+        );
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
     }
 }

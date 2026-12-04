@@ -1,109 +1,80 @@
 "use client";
 
 import { motion } from "framer-motion";
-
-const achievements = [
-    {
-        title: "LeetCode",
-        stats: "200+ Problems Solved",
-        icon: "💻",
-        color: "from-blue-500 to-blue-600",
-    },
-    {
-        title: "Codeforces",
-        stats: "Active Participant",
-        icon: "🏆",
-        color: "from-purple-500 to-purple-600",
-    },
-    {
-        title: "HackerRank",
-        stats: "5 Star Problem Solver",
-        icon: "⭐",
-        color: "from-green-500 to-green-600",
-    },
-];
-
-const dsaTopics = [
-    "Arrays & Strings",
-    "Linked Lists",
-    "Trees & Graphs",
-    "Dynamic Programming",
-    "Sorting & Searching",
-    "Greedy Algorithms",
-];
+import { achievements, dsaTopics } from "@/lib/data";
+import { CountUp, SpotlightCard } from "./ui/Interactive";
+import { ease, Reveal } from "./ui/Reveal";
+import { SectionHeading } from "./ui/SectionHeading";
 
 export default function Achievements() {
     return (
-        <section id="achievements" className="section-padding bg-base-100">
-            <div className="container-shell">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-12 space-y-3"
-                >
-                    <p className="pill mx-auto">Competitive edge</p>
-                    <h2 className="text-3xl md:text-4xl font-display font-bold">
-                        Craft backed by problem-solving rigor
-                    </h2>
-                    <p className="text-base-content/80 max-w-2xl mx-auto">
-                        Continual practice on coding platforms keeps my thinking
-                        sharp and my systems reliable.
-                    </p>
-                </motion.div>
+        <section id="achievements" className="section">
+            <div className="shell">
+                <SectionHeading
+                    index="05"
+                    eyebrow="Problem solving"
+                    title="Craft backed by"
+                    accent="algorithmic rigor."
+                    description="Regular practice on competitive programming platforms keeps my thinking sharp and the systems I build reliable."
+                    align="center"
+                />
 
-                <div className="grid md:grid-cols-3 gap-8 mb-14">
-                    {achievements.map((achievement, index) => (
-                        <motion.div
-                            key={achievement.title}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: index * 0.05 }}
-                            viewport={{ once: true }}
-                            className="glass-panel rounded-2xl p-6 text-center shadow-ring"
-                        >
-                            <div className="text-4xl mb-3">
-                                {achievement.icon}
-                            </div>
-                            <h3 className="text-xl font-semibold mb-1">
-                                {achievement.title}
-                            </h3>
-                            <p className="text-base-content/70">
-                                {achievement.stats}
-                            </p>
-                        </motion.div>
+                <div className="grid gap-4 md:grid-cols-3">
+                    {achievements.map((a, i) => (
+                        <Reveal key={a.title} delay={i * 0.08}>
+                            <SpotlightCard className="group h-full p-8">
+                                <p className="text-sm font-medium uppercase tracking-[0.18em] text-muted">
+                                    {a.title}
+                                </p>
+                                <p className="mt-6 font-display text-6xl font-semibold tracking-tight md:text-7xl">
+                                    {a.value !== null ? (
+                                        <span className="text-gradient">
+                                            <CountUp to={a.value} suffix={a.suffix} />
+                                        </span>
+                                    ) : (
+                                        <span className="inline-flex items-center gap-3">
+                                            <span className="relative flex h-4 w-4">
+                                                <span className="absolute inline-flex h-full w-full animate-ping2 rounded-full bg-accent" />
+                                                <span className="relative inline-flex h-4 w-4 rounded-full bg-accent" />
+                                            </span>
+                                            <span className="text-gradient">Live</span>
+                                        </span>
+                                    )}
+                                </p>
+                                <p className="mt-3 text-muted">{a.caption}</p>
+                                <div className="mt-8 h-px w-full bg-gradient-to-r from-primary/60 via-line to-transparent transition-all duration-700 group-hover:from-accent" />
+                            </SpotlightCard>
+                        </Reveal>
                     ))}
                 </div>
 
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    viewport={{ once: true }}
-                    className="glass-panel rounded-2xl p-8 shadow-ring"
-                >
-                    <h3 className="text-2xl font-bold mb-6 text-center">
-                        Data Structures & Algorithms
-                    </h3>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                        {dsaTopics.map((topic, index) => (
-                            <motion.div
-                                key={topic}
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                transition={{
-                                    duration: 0.3,
-                                    delay: index * 0.05,
-                                }}
-                                viewport={{ once: true }}
-                                className="rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-center text-sm font-medium"
-                            >
-                                {topic}
-                            </motion.div>
-                        ))}
+                <Reveal delay={0.1} className="mt-4">
+                    <div className="card overflow-hidden p-8 md:p-10">
+                        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                            <h3 className="font-display text-2xl font-semibold tracking-tight">
+                                Data structures &amp; algorithms
+                            </h3>
+                            <p className="font-mono text-sm text-muted">
+                                O(n log n) and beyond
+                            </p>
+                        </div>
+                        <div className="mt-8 flex flex-wrap gap-3">
+                            {dsaTopics.map((t, i) => (
+                                <motion.span
+                                    key={t}
+                                    initial={{ opacity: 0, y: 16, scale: 0.9 }}
+                                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.5, delay: 0.1 + i * 0.06, ease }}
+                                    whileHover={{ y: -4 }}
+                                    className="cursor-default rounded-2xl border border-line bg-subtle/60 px-5 py-3 font-medium transition-colors hover:border-primary/50 hover:text-primary"
+                                >
+                                    {t}
+                                </motion.span>
+                            ))}
+                        </div>
                     </div>
-                </motion.div>
+                </Reveal>
             </div>
         </section>
     );

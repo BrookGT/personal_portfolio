@@ -1,148 +1,95 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { skills } from "@/lib/data";
+import { SpotlightCard } from "./ui/Interactive";
+import { ease, Reveal } from "./ui/Reveal";
+import { SectionHeading } from "./ui/SectionHeading";
 
-const skills = [
-    {
-        category: "Frontend",
-        items: [
-            { name: "React", icon: "⚛️", level: "Advanced", proficiency: 90 },
-            { name: "Next.js", icon: "▲", level: "Advanced", proficiency: 90 },
-            {
-                name: "Tailwind CSS",
-                icon: "🎨",
-                level: "Advanced",
-                proficiency: 88,
-            },
-            { name: "HTML/CSS", icon: "🌐", level: "Expert", proficiency: 95 },
-        ],
-    },
-    {
-        category: "Backend",
-        items: [
-            { name: "Node.js", icon: "🟢", level: "Advanced", proficiency: 85 },
-            { name: "Express", icon: "🚂", level: "Advanced", proficiency: 82 },
-        ],
-    },
-    {
-        category: "Mobile",
-        items: [
-            {
-                name: "React Native",
-                icon: "📱",
-                level: "Expert",
-                proficiency: 92,
-            },
-            { name: "Flutter", icon: "🎯", level: "Advanced", proficiency: 80 },
-        ],
-    },
-    {
-        category: "UI/UX Design",
-        items: [
-            { name: "Figma", icon: "🎯", level: "Advanced", proficiency: 90 },
-            {
-                name: "Adobe Illustrator",
-                icon: "✨",
-                level: "Intermediate",
-                proficiency: 75,
-            },
-            { name: "Canva", icon: "🎨", level: "Expert", proficiency: 92 },
-        ],
-    },
-    {
-        category: "Competitive Programming",
-        items: [
-            { name: "DSA", icon: "📊", level: "Advanced", proficiency: 85 },
-            {
-                name: "LeetCode",
-                icon: "💻",
-                level: "150+ Problems",
-                proficiency: 80,
-            },
-            {
-                name: "Codeforces",
-                icon: "🏆",
-                level: "Active",
-                proficiency: 78,
-            },
-        ],
-    },
+const spans = [
+    "lg:col-span-3",
+    "lg:col-span-3",
+    "lg:col-span-2",
+    "lg:col-span-2",
+    "lg:col-span-2",
 ];
+
+const glyphs = ["</>", "▢", "{ }", "✎", "∑"];
 
 export default function Skills() {
     return (
-        <section id="skills" className="section-padding bg-base-200">
-            <div className="container-shell">
-                <div className="text-center mb-12 space-y-3">
-                    <p className="pill mx-auto">Skills</p>
-                    <h2 className="text-3xl md:text-4xl font-display font-bold">
-                        A toolkit tuned for shipping fast and clean
-                    </h2>
-                    <p className="text-base-content/80 max-w-2xl mx-auto">
-                        Balanced between product thinking and execution—design
-                        systems, real-time experiences, and performant frontends
-                        backed by reliable APIs.
-                    </p>
-                </div>
+        <section id="skills" className="section">
+            <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-full">
+                <div className="absolute left-1/2 top-1/3 h-[30rem] w-[50rem] -translate-x-1/2 rounded-full bg-primary/10 blur-[140px]" />
+            </div>
+            <div className="shell">
+                <SectionHeading
+                    index="02"
+                    eyebrow="Skills"
+                    title="A toolkit tuned for shipping"
+                    accent="fast & clean."
+                    description="A balance of product thinking and execution: design systems, real-time experiences, and fast frontends backed by reliable APIs."
+                />
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {skills.map((category) => (
-                        <div
-                            key={category.category}
-                            className="glass-panel rounded-2xl p-6 shadow-ring"
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
+                    {skills.map((group, gi) => (
+                        <Reveal
+                            key={group.category}
+                            delay={gi * 0.07}
+                            className={`${spans[gi]} ${gi === skills.length - 1 ? "md:col-span-2 lg:col-span-2" : ""}`}
                         >
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-semibold text-primary">
-                                    {category.category}
-                                </h3>
-                                <span className="text-xs px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">
-                                    Core stack
-                                </span>
-                            </div>
+                            <SpotlightCard className="group h-full p-7 md:p-8">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div>
+                                        <h3 className="font-display text-2xl font-semibold tracking-tight">
+                                            {group.category}
+                                        </h3>
+                                        <p className="mt-1.5 text-sm text-muted">
+                                            {group.blurb}
+                                        </p>
+                                    </div>
+                                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-line bg-subtle font-mono text-sm text-primary transition-all duration-500 group-hover:border-primary/40 group-hover:shadow-[0_0_30px_-6px_hsl(var(--primary)/0.6)]">
+                                        {glyphs[gi]}
+                                    </span>
+                                </div>
 
-                            <div className="space-y-4">
-                                {category.items.map((skill) => (
-                                    <motion.div
-                                        key={skill.name}
-                                        whileHover={{ y: -2, scale: 1.01 }}
-                                        className="p-4 rounded-xl bg-base-200 border border-base-300"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-xl">
-                                                    {skill.icon}
+                                <motion.ul
+                                    className="mt-8 space-y-5"
+                                    initial="hidden"
+                                    whileInView="show"
+                                    viewport={{ once: true, amount: 0.2 }}
+                                >
+                                    {group.items.map((skill, si) => (
+                                        <li key={skill.name}>
+                                            <div className="flex items-baseline justify-between gap-3 text-sm">
+                                                <span className="font-medium text-fg">
+                                                    {skill.name}
                                                 </span>
-                                                <div>
-                                                    <p className="font-semibold text-base-content">
-                                                        {skill.name}
-                                                    </p>
-                                                    <p className="text-xs text-base-content/60">
-                                                        {skill.level}
-                                                    </p>
-                                                </div>
+                                                <span className="text-xs text-muted">
+                                                    {skill.level}
+                                                </span>
                                             </div>
-                                            <span className="text-sm font-medium text-base-content/70">
-                                                {skill.proficiency}%
-                                            </span>
-                                        </div>
-                                        <div className="mt-3 h-2 rounded-full bg-base-300 overflow-hidden">
-                                            <motion.div
-                                                initial={{ width: 0 }}
-                                                whileInView={{
-                                                    width: `${skill.proficiency}%`,
-                                                }}
-                                                transition={{
-                                                    duration: 0.6,
-                                                    ease: "easeOut",
-                                                }}
-                                                viewport={{ once: true }}
-                                                className="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-accent"
-                                            />
-                                        </div>
-                                    </motion.div>
-                                ))}
-                            </div>
-                        </div>
+                                            <div className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-subtle">
+                                                <motion.div
+                                                    variants={{
+                                                        hidden: { scaleX: 0 },
+                                                        show: {
+                                                            scaleX: skill.proficiency / 100,
+                                                            transition: {
+                                                                duration: 1.4,
+                                                                delay: 0.2 + si * 0.1,
+                                                                ease,
+                                                            },
+                                                        },
+                                                    }}
+                                                    className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-primary via-secondary to-accent"
+                                                />
+                                            </div>
+                                        </li>
+                                    ))}
+                                </motion.ul>
+                            </SpotlightCard>
+                        </Reveal>
                     ))}
                 </div>
             </div>

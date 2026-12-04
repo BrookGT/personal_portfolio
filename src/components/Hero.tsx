@@ -1,301 +1,263 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
+import { useRef } from "react";
+import { heroStats, marqueeTech, profile, socials } from "@/lib/data";
+import { ArrowRight, MapPin, Sparkle, socialIcon } from "./ui/Icons";
+import { CountUp, Magnetic, Marquee, Tilt } from "./ui/Interactive";
+import { ease, SplitWords } from "./ui/Reveal";
 
-const heroBadges = [
-    "Full-stack product developer",
-    "UI/UX designer crafting usable flow",
-    "Builder of resilient, responsive experiences",
-];
-
-const heroContainer = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { duration: 0.6, ease: "easeOut", staggerChildren: 0.08 },
-    },
-};
-
-const heroItem = {
-    hidden: { opacity: 0, y: 16 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { duration: 0.5, ease: "easeOut" },
-    },
-};
-
-const stats = [
-    {
-        label: "Projects shipped",
-        value: "20+",
-        accent: "from-primary to-secondary",
-    },
-    { label: "Design systems", value: "6", accent: "from-accent to-primary" },
-    {
-        label: "Platforms",
-        value: "Web · Mobile · SaaS",
-        accent: "from-secondary to-primary",
-    },
-];
+const fadeUp = (delay: number) => ({
+    initial: { opacity: 0, y: 24, filter: "blur(6px)" },
+    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+    transition: { duration: 0.9, delay, ease },
+});
 
 export default function Hero() {
-    const scrollToSection = (sectionId: string) => {
-        const element = document.getElementById(sectionId);
-        if (element) element.scrollIntoView({ behavior: "smooth" });
-    };
+    const ref = useRef<HTMLElement>(null);
+    const { scrollYProgress } = useScroll({
+        target: ref,
+        offset: ["start start", "end start"],
+    });
+    const contentY = useTransform(scrollYProgress, [0, 1], [0, 140]);
+    const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+    const cardY = useTransform(scrollYProgress, [0, 1], [0, -60]);
+
+    const scrollTo = (id: string) =>
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
     return (
-        <motion.section
-            className="relative min-h-[88vh] flex items-start overflow-hidden pt-10 md:pt-14"
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.32 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
+        <section
+            id="top"
+            ref={ref}
+            className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-28 md:pt-32"
         >
-            <div className="absolute inset-0 opacity-80">
-                <div className="absolute -left-16 top-10 h-64 w-64 rounded-full bg-primary/18 blur-2xl sm:blur-3xl" />
-                <div className="absolute right-0 bottom-10 h-72 w-72 rounded-full bg-accent/18 blur-2xl sm:blur-3xl" />
-                <div className="absolute inset-0 grid-lines" />
+            {/* ---------- Background ---------- */}
+            <div aria-hidden className="absolute inset-0 -z-10">
+                <div className="absolute inset-0 grid-bg mask-radial" />
+                <div className="absolute -left-[10%] top-[5%] h-[42rem] w-[42rem] animate-aurora rounded-full bg-primary/25 blur-[120px] will-change-transform dark:bg-primary/20" />
+                <div
+                    className="absolute -right-[10%] top-[20%] h-[36rem] w-[36rem] animate-aurora rounded-full bg-secondary/20 blur-[120px] will-change-transform dark:bg-secondary/15"
+                    style={{ animationDelay: "-6s" }}
+                />
+                <div
+                    className="absolute bottom-[-10%] left-[30%] h-[28rem] w-[28rem] animate-aurora rounded-full bg-accent/10 blur-[120px] will-change-transform"
+                    style={{ animationDelay: "-12s" }}
+                />
+                <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
             </div>
 
-            <div className="container-shell relative z-10 pt-20 pb-14 lg:pt-24">
-                <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-14 xl:gap-16 items-start max-w-6xl mx-auto">
-                    <motion.div
-                        variants={heroContainer}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, amount: 0.55 }}
-                        className="relative lg:pt-6 max-w-xl mx-auto w-full"
-                        whileHover={{ y: -6 }}
-                        transition={{
-                            type: "spring",
-                            stiffness: 200,
-                            damping: 18,
-                        }}
-                    >
-                        <div className="absolute -inset-6 bg-gradient-to-br from-primary/12 via-secondary/12 to-accent/12 blur-2xl sm:blur-3xl" />
-                        <div className="relative glass-panel rounded-3xl p-7 sm:p-8 shadow-ring">
-                            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-6 sm:mb-8">
-                                <div className="relative h-40 w-40 sm:h-48 sm:w-48 rounded-[32px] overflow-hidden border border-base-200 shadow-2xl">
-                                    <Image
-                                        src="/assets/photo6.jpg"
-                                        alt="Biruk GT"
-                                        fill
-                                        className="object-cover"
-                                        sizes="(max-width: 640px) 70vw, 280px"
-                                        priority
-                                    />
-                                </div>
-                                <div className="space-y-1 text-center sm:text-left">
-                                    <p className="text-sm text-base-content/60">
-                                        Biruk GT
-                                    </p>
-                                    <p className="text-2xl font-semibold">
-                                        Biruk Gebisa
-                                    </p>
-                                    <p className="text-sm text-base-content/70">
-                                        Product Engineer · UI/UX Systems
-                                    </p>
-                                    <p className="text-sm text-base-content/60">
-                                        Adama, Ethiopia
-                                    </p>
-                                </div>
-                            </div>
+            <div className="shell relative flex flex-1 flex-col">
+                <div className="grid flex-1 items-center gap-14 lg:grid-cols-[1.3fr_0.8fr] lg:gap-10">
+                    {/* ---------- Copy ---------- */}
+                    <motion.div style={{ y: contentY, opacity: contentOpacity }}>
+                        <motion.div {...fadeUp(0.1)}>
+                            <span className="eyebrow !normal-case !tracking-normal !text-sm">
+                                <span className="relative flex h-2 w-2">
+                                    <span className="absolute inline-flex h-full w-full animate-ping2 rounded-full bg-accent" />
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                                </span>
+                                Available for new projects
+                            </span>
+                        </motion.div>
 
-                            <div className="space-y-4">
-                                <div className="rounded-xl bg-base-200/70 p-4 border border-base-300">
-                                    <div className="flex items-center justify-between">
-                                        <p className="text-sm text-base-content/60">
-                                            Focus areas
-                                        </p>
-                                        <span className="text-xs px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">
-                                            Product-first
-                                        </span>
-                                    </div>
-                                    <ul className="mt-3 space-y-2 text-sm text-base-content/80">
-                                        <li className="flex items-start gap-2">
-                                            <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                                            Design systems, tokens,
-                                            accessibility
-                                        </li>
-                                        <li className="flex items-start gap-2">
-                                            <span className="mt-1 h-1.5 w-1.5 rounded-full bg-secondary" />
-                                            Web + mobile product builds with
-                                            clear handoff
-                                        </li>
-                                        <li className="flex items-start gap-2">
-                                            <span className="mt-1 h-1.5 w-1.5 rounded-full bg-accent" />
-                                            Real-time experiences & performance
-                                            tuning
-                                        </li>
-                                    </ul>
-                                </div>
+                        <h1 className="mt-8 font-display text-[2.9rem] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-7xl lg:text-[5.4rem] xl:text-[6rem]">
+                            <SplitWords text="Designing &" animateOnMount delay={0.2} />
+                            <br />
+                            <SplitWords
+                                text="engineering"
+                                animateOnMount
+                                delay={0.32}
+                            />{" "}
+                            <SplitWords
+                                text="products"
+                                animateOnMount
+                                delay={0.4}
+                                wordClassName="text-muted/70"
+                            />
+                            <br />
+                            <SplitWords text="that" animateOnMount delay={0.5} />{" "}
+                            <SplitWords
+                                text="feel alive."
+                                animateOnMount
+                                delay={0.58}
+                                wordClassName="font-serif italic font-normal tracking-normal text-gradient animate-shimmer pr-2"
+                            />
+                        </h1>
 
-                                <div className="grid grid-cols-2 gap-3">
-                                    {[
-                                        "Next.js",
-                                        "React Native",
-                                        "Figma",
-                                        "TypeScript",
-                                        "Design Systems",
-                                        "Prototyping",
-                                    ].map((tag) => (
-                                        <div
-                                            key={tag}
-                                            className="rounded-lg bg-base-200 px-3 py-2 text-sm font-medium border border-base-300 text-base-content/80"
+                        <motion.p
+                            {...fadeUp(0.85)}
+                            className="mt-8 max-w-xl text-lg leading-relaxed text-muted sm:text-xl"
+                        >
+                            I&apos;m <span className="font-medium text-fg">{profile.name}</span>, a
+                            software engineer and UI/UX designer. I take web and mobile
+                            products from the first sketch to production code, with
+                            careful design and solid engineering at every step.
+                        </motion.p>
+
+                        <motion.div
+                            {...fadeUp(1)}
+                            className="mt-10 flex flex-wrap items-center gap-4"
+                        >
+                            <Magnetic>
+                                <button
+                                    onClick={() => scrollTo("projects")}
+                                    className="btn btn-primary group !px-7 !py-4 text-base"
+                                >
+                                    View selected work
+                                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                                </button>
+                            </Magnetic>
+                            <Magnetic>
+                                <button
+                                    onClick={() => scrollTo("contact")}
+                                    className="btn btn-ghost !px-7 !py-4 text-base"
+                                >
+                                    Book a call
+                                </button>
+                            </Magnetic>
+                            <div className="ml-1 flex items-center gap-1">
+                                {socials.map((s) => {
+                                    const Icon = socialIcon[s.name];
+                                    return (
+                                        <a
+                                            key={s.name}
+                                            href={s.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={s.name}
+                                            className="grid h-11 w-11 place-items-center rounded-full text-muted transition-all hover:-translate-y-0.5 hover:bg-card hover:text-fg"
                                         >
-                                            {tag}
-                                        </div>
-                                    ))}
-                                </div>
-
-                                <div className="rounded-xl border border-base-300 p-4 bg-gradient-to-br from-base-100 to-base-200">
-                                    <div className="flex items-center justify-between">
-                                        <p className="text-sm text-base-content/60">
-                                            Recent highlight
-                                        </p>
-                                        <span className="text-[11px] px-2.5 py-1 rounded-full bg-secondary/10 text-secondary font-semibold">
-                                            Mobile UI · 50+ screens
-                                        </span>
-                                    </div>
-                                    <p className="text-base font-semibold mt-2 text-base-content leading-relaxed">
-                                        Fitness tracking mobile app UI in Figma:
-                                        50+ screens covering onboarding, goals,
-                                        live workout tracking, progress
-                                        analytics, and social challenges.
-                                    </p>
-                                    <p className="text-xs text-base-content/60 mt-2">
-                                        Motion-ready prototypes · Component
-                                        library · Developer handoff notes
-                                    </p>
-                                </div>
+                                            <Icon className="h-5 w-5" />
+                                        </a>
+                                    );
+                                })}
                             </div>
-                        </div>
+                        </motion.div>
                     </motion.div>
 
+                    {/* ---------- Portrait card ---------- */}
                     <motion.div
-                        variants={heroContainer}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, amount: 0.6 }}
-                        className="space-y-8 max-w-2xl mx-auto text-center lg:text-left"
+                        style={{ y: cardY }}
+                        initial={{ opacity: 0, scale: 0.92, rotate: 4 }}
+                        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                        transition={{ duration: 1.2, delay: 0.4, ease }}
+                        className="relative mx-auto w-full max-w-[22rem] lg:max-w-none"
                     >
-                        <motion.div
-                            variants={heroItem}
-                            className="pill w-fit shadow-ring"
-                        >
-                            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                            Shipping thoughtful digital products
-                        </motion.div>
+                        <Tilt className="relative [transform-style:preserve-3d]" max={8}>
+                            {/* glowing animated ring */}
+                            <div className="absolute -inset-[2px] overflow-hidden rounded-[2.1rem] opacity-80">
+                                <div className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 animate-spin-slow conic-ring" />
+                            </div>
+                            <div className="absolute -inset-6 -z-10 rounded-[3rem] conic-ring opacity-30 blur-3xl" />
 
-                        <motion.div variants={heroItem} className="space-y-4">
-                            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold leading-tight">
-                                <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-secondary to-accent">
-                                    Biruk Gebisa
-                                </span>
-                                <br />
-                                Software Engineer · UI/UX Designer
-                            </h1>
-                            <p className="text-lg sm:text-xl text-base-content/80 max-w-2xl">
-                                I design and engineer responsive web and mobile
-                                products end-to-end blending systems thinking,
-                                crisp visuals, and reliable code to ship modern
-                                experiences.
-                            </p>
-                        </motion.div>
+                            <div className="relative overflow-hidden rounded-[2rem] bg-card p-2.5">
+                                <div className="relative aspect-[4/4.4] overflow-hidden rounded-[1.6rem]">
+                                    <Image
+                                        src={profile.portrait}
+                                        alt={`Portrait of ${profile.name}`}
+                                        fill
+                                        priority
+                                        sizes="(max-width: 1024px) 352px, 420px"
+                                        className="object-cover object-top"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+                                    <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                                        <p className="font-display text-2xl font-semibold tracking-tight">
+                                            {profile.name}
+                                        </p>
+                                        <p className="mt-1 text-sm text-white/75">
+                                            {profile.role}
+                                        </p>
+                                        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs backdrop-blur-md">
+                                            <MapPin className="h-3.5 w-3.5" />
+                                            {profile.location}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
 
-                        <motion.div variants={heroItem} className="space-y-3">
-                            {heroBadges.map((item) => (
-                                <motion.div
-                                    key={item}
-                                    className="flex items-center gap-3 text-base text-base-content/80"
-                                    whileHover={{ x: 4 }}
-                                >
-                                    <span className="h-1.5 w-6 rounded-full bg-gradient-to-r from-primary to-secondary" />
-                                    {item}
-                                </motion.div>
-                            ))}
-                        </motion.div>
-
-                        <motion.div
-                            variants={heroItem}
-                            className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start"
-                        >
-                            <motion.button
-                                whileHover={{ scale: 1.03, y: -2 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="btn btn-primary btn-lg shadow-ring"
-                                onClick={() => scrollToSection("projects")}
+                            {/* floating chips */}
+                            <div
+                                className="absolute -left-6 top-10 animate-float sm:-left-12"
+                                style={{ transform: "translateZ(60px)" }}
                             >
-                                View portfolio
-                            </motion.button>
-                            <motion.button
-                                whileHover={{ scale: 1.03, y: -2 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="btn btn-outline btn-lg"
-                                onClick={() => scrollToSection("contact")}
+                                <div className="flex items-center gap-2 rounded-2xl border border-line bg-bg/80 px-3.5 py-2.5 text-sm font-medium shadow-xl backdrop-blur-xl">
+                                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-secondary/15 text-secondary">
+                                        ⚛
+                                    </span>
+                                    React Native
+                                </div>
+                            </div>
+                            <div
+                                className="absolute -right-4 top-1/3 animate-float sm:-right-10"
+                                style={{ animationDelay: "-2s" }}
                             >
-                                Book a call
-                            </motion.button>
-                        </motion.div>
-
-                        <motion.div
-                            variants={heroItem}
-                            className="grid grid-cols-1 sm:grid-cols-3 gap-4"
-                        >
-                            {stats.map((stat) => (
-                                <motion.div
-                                    key={stat.label}
-                                    whileHover={{ y: -6, scale: 1.02 }}
-                                    transition={{
-                                        type: "spring",
-                                        stiffness: 220,
-                                        damping: 18,
-                                    }}
-                                    className="p-4 rounded-xl glass-panel shadow-ring relative overflow-hidden"
-                                >
-                                    <div className="absolute inset-0 bg-gradient-to-br opacity-20" />
-                                    <p className="text-sm text-base-content/60">
-                                        {stat.label}
+                                <div className="flex items-center gap-2 rounded-2xl border border-line bg-bg/80 px-3.5 py-2.5 text-sm font-medium shadow-xl backdrop-blur-xl">
+                                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary/15 text-primary">
+                                        <Sparkle className="h-3.5 w-3.5" />
+                                    </span>
+                                    UI/UX in Figma
+                                </div>
+                            </div>
+                            <div
+                                className="absolute -bottom-10 -right-3 w-44 animate-float sm:-right-8 sm:w-56"
+                                style={{ animationDelay: "-4s" }}
+                            >
+                                <div className="rounded-2xl border border-line bg-bg/85 p-3.5 shadow-xl backdrop-blur-xl">
+                                    <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
+                                        Now building
                                     </p>
-                                    <p
-                                        className={`text-2xl font-semibold mt-1 bg-clip-text text-transparent bg-gradient-to-r ${stat.accent}`}
-                                    >
-                                        {stat.value}
+                                    <p className="mt-1 text-sm font-semibold">
+                                        Bete, a rental marketplace
                                     </p>
-                                </motion.div>
-                            ))}
-                        </motion.div>
+                                    <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-subtle">
+                                        <motion.div
+                                            initial={{ width: "0%" }}
+                                            animate={{ width: "78%" }}
+                                            transition={{ duration: 2, delay: 1.4, ease }}
+                                            className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </Tilt>
                     </motion.div>
                 </div>
-            </div>
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1, delay: 1.5 }}
-                className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-            >
-                <motion.div
-                    animate={{ y: [0, 10, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                    className="text-primary"
+
+                {/* ---------- Stats ---------- */}
+                <motion.dl
+                    {...fadeUp(1.2)}
+                    className="mt-24 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-4"
                 >
-                    <svg
-                        className="w-6 h-6"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                    >
-                        <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-                    </svg>
-                </motion.div>
+                    {heroStats.map((s) => (
+                        <div key={s.label} className="bg-bg/80 p-6 backdrop-blur md:p-7">
+                            <dt className="sr-only">{s.label}</dt>
+                            <dd className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
+                                <CountUp to={s.value} suffix={s.suffix} />
+                            </dd>
+                            <p className="mt-2 text-sm text-muted">{s.label}</p>
+                        </div>
+                    ))}
+                </motion.dl>
+            </div>
+
+            {/* ---------- Tech marquee ---------- */}
+            <motion.div {...fadeUp(1.4)} className="relative mt-16 border-y border-line py-5">
+                <Marquee speed={45}>
+                    {marqueeTech.map((t) => (
+                        <span
+                            key={t}
+                            className="flex items-center gap-8 px-4 font-display text-xl font-medium text-muted/80 md:text-2xl"
+                        >
+                            {t}
+                            <Sparkle className="h-3.5 w-3.5 text-primary/70" />
+                        </span>
+                    ))}
+                </Marquee>
             </motion.div>
-        </motion.section>
+
+        </section>
     );
 }

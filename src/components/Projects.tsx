@@ -1,393 +1,279 @@
 "use client";
 
-import {
-    motion,
-    useMotionValue,
-    useTransform,
-    useSpring,
-    AnimatePresence,
-} from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
-import { useState, useEffect } from "react";
+import { forwardRef, useEffect, useState } from "react";
+import { projects, type Project } from "@/lib/data";
+import { ArrowUpRight, Expand } from "./ui/Icons";
+import { trackSpotlight } from "./ui/Interactive";
+import { ease, Reveal } from "./ui/Reveal";
+import { SectionHeading } from "./ui/SectionHeading";
+import ProjectGallery from "./ProjectGallery";
 
-const projects = [
-    {
-        title: "Bete Mobile App",
-        description:
-            "Developed a Bete mobile application that allows users to post rental listings or property to sell with location and enables in-app messaging between renters and landlords. It also includes a rent management system for tracking rental due dates.",
-        images: [
-            "/assets/Bete mobile app 1.png",
-            "/assets/Bete mobile app 2.png",
-            "/assets/Bete mobile app 3.png",
-            "/assets/Bete mobile app 4.png",
-            "/assets/Bete mobile app 5.png",
-            "/assets/Bete mobile app 6.png",
-            "/assets/Bete mobile app 7.png",
-            "/assets/Bete mobile app 8.png",
-            "/assets/Bete mobile app 9.png",
-        ],
-        techStack: ["React Native", "Expo", "TypeScript"],
-    },
-    {
-        title: "Library Management System",
-        description:
-            "Full-stack website with user pages and admin dashboard with live activity feed.",
-        images: [
-            "/assets/library management system 1.png",
-            "/assets/library management system 2.png",
-            "/assets/library management system 3.png",
-            "/assets/library management system 4.png",
-            "/assets/library management system 5.png",
-            "/assets/library management system 6.png",
-            "/assets/library management system 7.png",
-            "/assets/library management system 8.png",
-        ],
-        techStack: ["React", "Express.js", "MongoDB"],
-        codeLink: "https://github.com/BrookGT/Library-Management-System",
-    },
-    {
-        title: "Melanated E-commerce Website",
-        description: "Built with Next.js",
-        images: [
-            "/assets/e commerce website 1.png",
-            "/assets/e commerce website 2.png",
-            "/assets/e commerce website 3.png",
-            "/assets/e commerce website 4.png",
-            "/assets/e commerce website 5.png",
-        ],
-        techStack: ["Next.js", "Tailwind CSS"],
-        siteLink: "https://melanated-princess-website-b8vc.vercel.app/",
-    },
-    {
-        title: "Fitness App UI Design",
-        description: "UI design and prototype created with Figma.",
-        images: [
-            "/assets/Fitness app ui 1.png",
-            "/assets/Fitness app ui 2.png",
-            "/assets/Fitness app ui 3.png",
-            "/assets/Fitness app ui 4.png",
-            "/assets/Fitness app ui 5.png",
-        ],
-        techStack: ["Figma", "UI/UX Design"],
-        figmaLink:
-            "https://www.figma.com/design/eLjv97lAAr3qZcV2SMGt6W/REV-Fitness?node-id=1-19&t=V544XnHhHkPcyoNy-1",
-    },
-    {
-        title: "Live Communication Platform",
-        description:
-            "Real-time communication platform built with Next.js (frontend), NestJS (backend), Socket.IO and WebRTC.",
-        images: [
-            "/assets/live communication platform 1.png",
-            "/assets/live communication platform 2.png",
-            "/assets/live communication platform 3.png",
-            "/assets/live communication platform 4.png",
-            "/assets/live communication platform 5.png",
-            "/assets/live communication platform 6.png",
-        ],
-        techStack: ["Next.js", "NestJS", "Socket.IO", "WebRTC"],
-        codeLink: "https://github.com/BrookGT/lcp-frontend",
-        backendLink: "https://github.com/BrookGT/lcp-backend",
-    },
-    {
-        title: "Easy Rent Mobile UI/UX",
-        description:
-            "Interactive Figma prototype of Easy Rent app with polished visual design.",
-        images: [
-            "/assets/easy rent mobile ui 1.png",
-            "/assets/easy rent mobile ui 2.png",
-            "/assets/easy rent mobile ui 3.png",
-            "/assets/easy rent mobiel ui 0.png",
-        ],
-        techStack: ["Figma", "UI/UX Design"],
-        figmaLink:
-            "https://www.figma.com/design/z9tZ5ey3JgyMI6qOlQo1Lz/Easy-Rent-app?node-id=84-2&t=Rf9I1lUip3FEyH5r-1",
-    },
-    {
-        title: "Gift Shop E-Commerce Figma Design",
-        description:
-            "Figma screens for a girl's gift store with checkout flow.",
-        images: [
-            "/assets/ecommerce1.png",
-            "/assets/ecommerce 2.png",
-            "/assets/ecommerce 3.png",
-            "/assets/ecommerce 4.png",
-        ],
-        techStack: ["Figma", "UI/UX Design"],
-        figmaLink:
-            "https://www.figma.com/design/65eYSlofn6BE7A6uDsloAo/Melanated-E-commerce-website?node-id=7-2&t=ArdknqKrGVnUGMuS-1",
-    },
-];
+const filters = ["All", "Engineering", "Design"] as const;
+type Filter = (typeof filters)[number];
 
-const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: {
-            staggerChildren: 0.1,
-        },
-    },
-};
-
-const projectVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: {
-            duration: 0.5,
-            ease: "easeOut",
-        },
-    },
-    hover: {
-        y: -8,
-        transition: {
-            duration: 0.3,
-            ease: "easeOut",
-        },
-    },
-};
-
-const imageHoverVariants = {
-    hover: {
-        scale: 1.1,
-        y: -10,
-        transition: {
-            duration: 0.4,
-            ease: "easeOut",
-        },
-    },
-};
-
-const imageVariants = {
-    enter: (direction: number) => ({
-        x: direction > 0 ? 1000 : -1000,
-        opacity: 0,
-    }),
-    center: {
-        zIndex: 1,
-        x: 0,
-        opacity: 1,
-    },
-    exit: (direction: number) => ({
-        zIndex: 0,
-        x: direction < 0 ? 1000 : -1000,
-        opacity: 0,
-    }),
-};
-
-export default function Projects() {
-    const [hoveredProject, setHoveredProject] = useState<number | null>(null);
-    const [currentImageIndices, setCurrentImageIndices] = useState<number[]>(
-        projects.map(() => 0),
-    );
+/** Image stage: crossfades through screenshots while hovered. */
+function Media({
+    project,
+    active,
+    sizes,
+    priority = false,
+}: {
+    project: Project;
+    active: boolean;
+    sizes: string;
+    priority?: boolean;
+}) {
+    const [i, setI] = useState(0);
 
     useEffect(() => {
-        let interval: NodeJS.Timeout;
-        if (hoveredProject !== null) {
-            interval = setInterval(() => {
-                setCurrentImageIndices((prev) => {
-                    const newIndices = [...prev];
-                    const project = projects[hoveredProject];
-                    newIndices[hoveredProject] =
-                        (newIndices[hoveredProject] + 1) %
-                        project.images.length;
-                    return newIndices;
-                });
-            }, 2000);
+        if (!active) {
+            setI(0);
+            return;
         }
-        return () => clearInterval(interval);
-    }, [hoveredProject]);
+        const id = setInterval(
+            () => setI((n) => (n + 1) % project.images.length),
+            1600,
+        );
+        return () => clearInterval(id);
+    }, [active, project.images.length]);
+
+    const src = project.images[i];
+    const contain = project.fit === "contain";
 
     return (
-        <section id="projects" className="section-padding bg-base-100">
-            <div className="container-shell">
+        <div className="absolute inset-0 overflow-hidden">
+            <AnimatePresence initial={false}>
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-12 space-y-3"
+                    key={src}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.7, ease }}
+                    className="absolute inset-0"
                 >
-                    <p className="pill mx-auto">Selected work</p>
-                    <h2 className="text-3xl md:text-4xl font-display font-bold">
-                        Modern products shipped end-to-end
-                    </h2>
-                    <p className="text-base-content/80 max-w-2xl mx-auto">
-                        Real launches, design systems, and prototypes that blend
-                        UX craft with robust engineering.
-                    </p>
+                    {contain && (
+                        <Image
+                            src={src}
+                            alt=""
+                            aria-hidden
+                            fill
+                            sizes={sizes}
+                            className="scale-125 object-cover opacity-70 blur-2xl"
+                        />
+                    )}
+                    <Image
+                        src={src}
+                        alt={`${project.title} screenshot ${i + 1}`}
+                        fill
+                        sizes={sizes}
+                        priority={priority && i === 0}
+                        className={`${contain ? "object-contain" : "object-cover object-top"} transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]`}
+                    />
                 </motion.div>
+            </AnimatePresence>
 
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+            {/* progress dots */}
+            <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/30 px-2.5 py-1.5 opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
+                {project.images.map((_, d) => (
+                    <span
+                        key={d}
+                        className={`h-1.5 rounded-full transition-all duration-500 ${d === i ? "w-5 bg-white" : "w-1.5 bg-white/50"}`}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function Links({ project }: { project: Project }) {
+    if (!project.links.length) return null;
+    return (
+        <div className="flex flex-wrap gap-2">
+            {project.links.map((l) => (
+                <a
+                    key={l.href}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/link inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle/60 px-4 py-2 text-sm font-medium transition-all hover:border-fg hover:bg-fg hover:text-bg"
                 >
-                    {projects.map((project, index) => (
-                        <motion.div
-                            key={project.title}
-                            variants={projectVariants}
-                            whileHover="hover"
-                            whileTap={{ scale: 0.99 }}
-                            className="group relative rounded-2xl overflow-hidden glass-panel shadow-ring"
-                            onHoverStart={() => setHoveredProject(index)}
-                            onHoverEnd={() => {
-                                setHoveredProject(null);
-                                setCurrentImageIndices((prev) => {
-                                    const newIndices = [...prev];
-                                    newIndices[index] = 0;
-                                    return newIndices;
-                                });
-                            }}
+                    {l.label}
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                </a>
+            ))}
+        </div>
+    );
+}
+
+type CardProps = {
+    project: Project;
+    index: number;
+    onOpen: () => void;
+    featured?: boolean;
+};
+
+const ProjectCard = forwardRef<HTMLElement, CardProps>(function ProjectCard(
+    { project, index, onOpen, featured = false },
+    ref,
+) {
+    const [hover, setHover] = useState(false);
+    const num = String(index + 1).padStart(2, "0");
+
+    return (
+        <motion.article
+            ref={ref}
+            layout
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.6, ease }}
+            onMouseMove={trackSpotlight}
+            onMouseEnter={() => setHover(true)}
+            onMouseLeave={() => setHover(false)}
+            className={`group card spotlight overflow-hidden ${featured ? "md:col-span-2 lg:grid lg:grid-cols-[1.05fr_1fr]" : ""}`}
+        >
+            <button
+                onClick={onOpen}
+                aria-label={`Open ${project.title} gallery`}
+                className={`relative block w-full overflow-hidden bg-subtle ${featured ? "aspect-[4/3] lg:order-2 lg:aspect-auto lg:min-h-[30rem]" : "aspect-[16/10]"}`}
+            >
+                <Media
+                    project={project}
+                    active={hover}
+                    priority={featured}
+                    sizes={
+                        featured
+                            ? "(max-width: 1024px) 100vw, 600px"
+                            : "(max-width: 768px) 100vw, 600px"
+                    }
+                />
+                <span className="absolute right-4 top-4 z-10 inline-flex translate-y-2 items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-xs font-medium text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                    <Expand className="h-3.5 w-3.5" />
+                    {project.images.length} shots
+                </span>
+            </button>
+
+            <div className={`flex flex-col p-7 md:p-8 ${featured ? "lg:justify-between lg:p-12" : ""}`}>
+                <div>
+                    <div className="flex items-center gap-3 text-xs">
+                        <span className="font-mono text-primary">{num}</span>
+                        <span className="h-px w-6 bg-line" />
+                        <span className="uppercase tracking-[0.16em] text-muted">
+                            {project.platform}
+                        </span>
+                        {featured && (
+                            <span className="ml-auto rounded-full bg-accent/15 px-2.5 py-1 font-medium text-accent">
+                                Featured
+                            </span>
+                        )}
+                    </div>
+                    <h3
+                        className={`mt-5 font-display font-semibold tracking-tight ${featured ? "text-4xl md:text-5xl" : "text-2xl md:text-[1.7rem]"}`}
+                    >
+                        {project.title}
+                    </h3>
+                    <p className="mt-1.5 font-serif text-lg italic text-muted">
+                        {project.tagline}
+                    </p>
+                    <p className={`mt-4 leading-relaxed text-muted ${featured ? "md:text-lg" : ""}`}>
+                        {project.description}
+                    </p>
+                </div>
+
+                <div className="mt-7 space-y-6">
+                    <div className="flex flex-wrap gap-2">
+                        {project.techStack.map((t) => (
+                            <span key={t} className="chip">
+                                {t}
+                            </span>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            onClick={onOpen}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
                         >
-                            <motion.div
-                                className="relative min-h-[260px] bg-base-300 rounded-t-2xl overflow-hidden"
-                                variants={imageHoverVariants}
-                            >
-                                <AnimatePresence initial={false}>
-                                    <motion.div
-                                        key={currentImageIndices[index]}
-                                        variants={imageVariants}
-                                        initial="enter"
-                                        animate="center"
-                                        exit="exit"
-                                        transition={{
-                                            x: {
-                                                type: "spring",
-                                                stiffness: 300,
-                                                damping: 30,
-                                            },
-                                            opacity: { duration: 0.2 },
-                                        }}
-                                        className="absolute inset-0 flex items-center justify-center p-4"
-                                    >
-                                        <Image
-                                            src={
-                                                project.images[
-                                                    currentImageIndices[index]
-                                                ]
-                                            }
-                                            alt={`${project.title} - Image ${
-                                                currentImageIndices[index] + 1
-                                            }`}
-                                            fill
-                                            className="object-contain"
-                                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                        />
-                                    </motion.div>
-                                </AnimatePresence>
-                                <motion.div
-                                    initial={{ opacity: 0 }}
-                                    whileHover={{ opacity: 1 }}
-                                    transition={{ duration: 0.3 }}
-                                    className="absolute inset-0 bg-gradient-to-t from-base-200/90 via-base-200/60 to-transparent"
-                                />
-                            </motion.div>
+                            View gallery
+                            <Expand className="h-3.5 w-3.5" />
+                        </button>
+                        <Links project={project} />
+                    </div>
+                </div>
+            </div>
+        </motion.article>
+    );
+});
 
-                            <div className="p-6 relative z-10 space-y-4">
-                                <div className="flex items-center justify-between">
-                                    <h3 className="text-xl font-semibold text-base-content">
-                                        {project.title}
-                                    </h3>
-                                    <div className="text-xs px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">
-                                        {project.techStack[0]}
-                                    </div>
-                                </div>
-                                <p className="text-base-content/80">
-                                    {project.description}
-                                </p>
+export default function Projects() {
+    const [filter, setFilter] = useState<Filter>("All");
+    const [open, setOpen] = useState<Project | null>(null);
 
-                                <div className="flex flex-wrap gap-2">
-                                    {project.techStack.map((tech) => (
+    const visible = projects.filter((p) => filter === "All" || p.kind === filter);
+
+    return (
+        <section id="projects" className="section">
+            <div className="shell">
+                <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+                    <SectionHeading
+                        index="03"
+                        eyebrow="Selected work"
+                        title="Products shipped"
+                        accent="end-to-end."
+                        description="Real launches, design systems and prototypes, each one built on careful UX and solid engineering."
+                    />
+                    <Reveal className="mb-14 md:mb-20">
+                        <div
+                            role="tablist"
+                            aria-label="Filter projects"
+                            className="inline-flex rounded-full border border-line bg-card/60 p-1 backdrop-blur"
+                        >
+                            {filters.map((f) => (
+                                <button
+                                    key={f}
+                                    role="tab"
+                                    aria-selected={filter === f}
+                                    onClick={() => setFilter(f)}
+                                    className={`relative rounded-full px-5 py-2 text-sm font-medium transition-colors ${filter === f ? "text-bg" : "text-muted hover:text-fg"}`}
+                                >
+                                    {filter === f && (
                                         <motion.span
-                                            key={tech}
-                                            whileHover={{ scale: 1.05 }}
-                                            className="px-3 py-1 text-xs bg-base-300 text-base-content/80 rounded-full"
-                                        >
-                                            {tech}
-                                        </motion.span>
-                                    ))}
-                                </div>
-
-                                <div className="flex flex-wrap gap-3">
-                                    {project.siteLink && (
-                                        <motion.div
-                                            whileHover={{ scale: 1.05 }}
-                                            whileTap={{ scale: 0.95 }}
-                                        >
-                                            <Link
-                                                href={project.siteLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="btn btn-primary btn-sm shadow-ring"
-                                            >
-                                                Live Site
-                                            </Link>
-                                        </motion.div>
+                                            layoutId="filter-pill"
+                                            className="absolute inset-0 rounded-full bg-fg"
+                                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                                        />
                                     )}
+                                    <span className="relative">
+                                        {f}
+                                        <span className="ml-1.5 text-xs opacity-60">
+                                            {f === "All"
+                                                ? projects.length
+                                                : projects.filter((p) => p.kind === f).length}
+                                        </span>
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    </Reveal>
+                </div>
 
-                                    {project.codeLink && (
-                                        <motion.div
-                                            whileHover={{ scale: 1.05 }}
-                                            whileTap={{ scale: 0.95 }}
-                                        >
-                                            <Link
-                                                href={project.codeLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="btn btn-outline btn-sm"
-                                            >
-                                                GitHub
-                                            </Link>
-                                        </motion.div>
-                                    )}
-
-                                    {project.backendLink && (
-                                        <motion.div
-                                            whileHover={{ scale: 1.05 }}
-                                            whileTap={{ scale: 0.95 }}
-                                        >
-                                            <Link
-                                                href={project.backendLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="btn btn-outline btn-sm"
-                                            >
-                                                Backend
-                                            </Link>
-                                        </motion.div>
-                                    )}
-
-                                    {project.figmaLink && (
-                                        <motion.div
-                                            whileHover={{ scale: 1.05 }}
-                                            whileTap={{ scale: 0.95 }}
-                                        >
-                                            <Link
-                                                href={project.figmaLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="btn btn-outline btn-sm"
-                                            >
-                                                Figma
-                                            </Link>
-                                        </motion.div>
-                                    )}
-                                </div>
-                            </div>
-
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                whileHover={{ opacity: 1 }}
-                                className="absolute inset-0 bg-gradient-to-t from-primary/10 via-transparent to-transparent transition-opacity duration-300"
+                <motion.div layout className="grid gap-5 md:grid-cols-2">
+                    <AnimatePresence mode="popLayout">
+                        {visible.map((p) => (
+                            <ProjectCard
+                                key={p.title}
+                                project={p}
+                                index={projects.indexOf(p)}
+                                featured={p.featured && filter !== "Design"}
+                                onOpen={() => setOpen(p)}
                             />
-                        </motion.div>
-                    ))}
+                        ))}
+                    </AnimatePresence>
                 </motion.div>
             </div>
+
+            <ProjectGallery project={open} onClose={() => setOpen(null)} />
         </section>
     );
 }

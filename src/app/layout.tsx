@@ -1,46 +1,75 @@
-import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeProvider, themeScript } from "@/components/ThemeProvider";
 
-const inter = Inter({
+const sans = Inter({
     subsets: ["latin"],
-    variable: "--font-inter",
+    variable: "--font-sans",
     display: "swap",
-    preload: true,
-    fallback: ["system-ui", "arial"],
 });
 
-const spaceGrotesk = Space_Grotesk({
+const display = Bricolage_Grotesque({
     subsets: ["latin"],
     variable: "--font-display",
     display: "swap",
+    adjustFontFallback: false,
 });
 
+const serif = Instrument_Serif({
+    subsets: ["latin"],
+    weight: "400",
+    style: ["normal", "italic"],
+    variable: "--font-serif",
+    display: "swap",
+    adjustFontFallback: false,
+});
+
+const title = "Biruk Gebisa — Software Engineer & UI/UX Designer";
+const description =
+    "Biruk Gebisa designs and engineers web and mobile products end-to-end: React, Next.js, React Native and Figma. Based in Addis Ababa, Ethiopia.";
+
 export const metadata: Metadata = {
-    title: "Biruk GT | Software Engineer & UI/UX Designer",
-    description:
-        "Software Engineering student at ASTU University, specializing in full-stack development and UI/UX design.",
+    title,
+    description,
+    keywords: [
+        "Biruk Gebisa",
+        "Software Engineer",
+        "UI/UX Designer",
+        "React Native",
+        "Next.js",
+        "Ethiopia",
+        "Portfolio",
+    ],
+    authors: [{ name: "Biruk Gebisa" }],
+    openGraph: {
+        title,
+        description,
+        type: "website",
+        images: [{ url: "/img/photo6.webp", width: 415, height: 415 }],
+    },
+    twitter: { card: "summary", title, description },
 };
 
-export default function RootLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+    themeColor: [
+        { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+        { media: "(prefers-color-scheme: light)", color: "#f9f8f6" },
+    ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" suppressHydrationWarning>
-            <body
-                className={`${inter.variable} ${spaceGrotesk.variable} font-sans antialiased`}
-            >
-                <ThemeProvider
-                    attribute="data-theme"
-                    defaultTheme="system"
-                    enableSystem
-                    disableTransitionOnChange
-                >
-                    {children}
-                </ThemeProvider>
+        <html
+            lang="en"
+            className={`dark ${sans.variable} ${display.variable} ${serif.variable}`}
+            suppressHydrationWarning
+        >
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            </head>
+            <body>
+                <ThemeProvider>{children}</ThemeProvider>
             </body>
         </html>
     );

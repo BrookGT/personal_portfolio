@@ -1,121 +1,90 @@
 "use client";
 
-import { motion } from "framer-motion";
-
-const experiences = [
-    {
-        title: "UI/UX Design & Development",
-        company: "Freelance",
-        period: "2023 - Present",
-        description: [
-            "Designed and developed custom websites for individual clients",
-            "Created user-centered UI/UX designs for personal projects",
-            "Implemented responsive designs and modern web technologies",
-        ],
-    },
-    {
-        title: "MInArch · Software Design Intern",
-        company: "MInArch",
-        period: "2023",
-        description: [
-            "Developed website prototypes and information architecture",
-            "Collaborated on software design projects",
-            "Created user interface designs and wireframes",
-        ],
-    },
-];
+import { motion, useScroll, useSpring } from "framer-motion";
+import { useRef } from "react";
+import { experiences } from "@/lib/data";
+import { SpotlightCard } from "./ui/Interactive";
+import { Reveal } from "./ui/Reveal";
+import { SectionHeading } from "./ui/SectionHeading";
 
 export default function Experience() {
+    const ref = useRef<HTMLDivElement>(null);
+    const { scrollYProgress } = useScroll({
+        target: ref,
+        offset: ["start 75%", "end 55%"],
+    });
+    const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
+
     return (
-        <motion.section
-            id="experience"
-            className="section-padding bg-base-200"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.3 }}
-            transition={{ duration: 0.65, ease: "easeOut" }}
-        >
-            <div className="container-shell">
-                <div className="mb-12 space-y-3 text-left max-w-3xl mx-auto lg:mx-0">
-                    <p className="pill w-fit">Experience</p>
-                    <h2 className="text-3xl md:text-4xl font-display font-bold">
-                        Where design, code, and delivery meet
-                    </h2>
-                    <p className="text-base-content/80 max-w-2xl">
-                        Practical roles blending UX strategy, prototyping, and
-                        production engineering.
-                    </p>
+        <section id="experience" className="section">
+            <div className="shell grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+                <div className="lg:sticky lg:top-32 lg:self-start">
+                    <SectionHeading
+                        index="04"
+                        eyebrow="Experience"
+                        title="Where design, code and"
+                        accent="delivery meet."
+                        description="Hands-on roles that combine UX strategy, prototyping and production engineering."
+                    />
                 </div>
 
-                <div className="relative max-w-5xl mx-auto">
-                    <div className="absolute left-4 md:left-1/2 md:-translate-x-1/2 h-full w-px bg-gradient-to-b from-primary/60 via-base-300 to-secondary/60" />
+                <div ref={ref} className="relative pl-10 md:pl-14">
+                    {/* rail */}
+                    <div className="absolute bottom-2 left-[11px] top-2 w-px bg-line md:left-[15px]" />
+                    <motion.div
+                        style={{ scaleY }}
+                        className="absolute bottom-2 left-[11px] top-2 w-px origin-top bg-gradient-to-b from-primary via-secondary to-accent md:left-[15px]"
+                    />
 
-                    <div className="space-y-10">
-                        {experiences.map((experience, index) => (
-                            <motion.div
-                                key={experience.title}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{
-                                    duration: 0.5,
-                                    delay: index * 0.05,
-                                }}
-                                viewport={{ once: true }}
-                                className={`relative flex flex-col md:flex-row ${
-                                    index % 2 === 0
-                                        ? "md:pl-12"
-                                        : "md:pr-12 md:flex-row-reverse"
-                                }`}
-                            >
-                                <div
-                                    className={`absolute top-4 left-0 md:left-1/2 md:-translate-x-1/2 w-3 h-3 rounded-full bg-primary shadow-ring`}
-                                />
-
-                                <div
-                                    className={`md:w-1/2 ${index % 2 === 0 ? "md:pr-8" : "md:pl-8"}`}
-                                >
-                                    <motion.div
-                                        whileHover={{ y: -4, scale: 1.01 }}
-                                        transition={{
-                                            type: "spring",
-                                            stiffness: 220,
-                                            damping: 20,
-                                        }}
-                                        className="glass-panel rounded-2xl p-6 shadow-ring"
-                                    >
-                                        <div className="flex items-center justify-between mb-3">
-                                            <h3 className="text-xl font-semibold text-base-content">
-                                                {experience.title}
-                                            </h3>
-                                            <span className="text-xs px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">
-                                                {experience.period}
+                    <ol className="space-y-8">
+                        {experiences.map((exp, i) => (
+                            <li key={exp.title} className="relative">
+                                <span className="absolute -left-10 top-8 grid h-6 w-6 place-items-center rounded-full border border-line bg-bg md:-left-14 md:h-8 md:w-8">
+                                    <span
+                                        className={`h-2 w-2 rounded-full md:h-2.5 md:w-2.5 ${exp.current ? "bg-accent shadow-[0_0_14px_hsl(var(--accent))]" : "bg-primary"}`}
+                                    />
+                                </span>
+                                <Reveal delay={i * 0.1}>
+                                    <SpotlightCard className="p-7 md:p-9">
+                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                            <span className="font-mono text-sm text-muted">
+                                                {exp.period}
                                             </span>
-                                        </div>
-                                        <p className="text-sm text-base-content/70 mb-3">
-                                            {experience.company}
-                                        </p>
-                                        <ul className="space-y-2">
-                                            {experience.description.map(
-                                                (item, itemIndex) => (
-                                                    <li
-                                                        key={itemIndex}
-                                                        className="flex items-start gap-2"
-                                                    >
-                                                        <span className="mt-1 h-1.5 w-1.5 rounded-full bg-secondary" />
-                                                        <span className="text-base-content/80 text-sm">
-                                                            {item}
-                                                        </span>
-                                                    </li>
-                                                ),
+                                            {exp.current && (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-2.5 py-1 text-xs font-medium text-accent">
+                                                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+                                                    Current
+                                                </span>
                                             )}
+                                        </div>
+                                        <h3 className="mt-4 font-display text-2xl font-semibold tracking-tight md:text-3xl">
+                                            {exp.title}
+                                        </h3>
+                                        <p className="mt-1 font-serif text-lg italic text-primary">
+                                            @ {exp.company}
+                                        </p>
+                                        <ul className="mt-6 space-y-3">
+                                            {exp.description.map((d) => (
+                                                <li key={d} className="flex gap-3 text-muted">
+                                                    <span className="mt-2.5 h-px w-4 shrink-0 bg-primary/70" />
+                                                    {d}
+                                                </li>
+                                            ))}
                                         </ul>
-                                    </motion.div>
-                                </div>
-                            </motion.div>
+                                        <div className="mt-7 flex flex-wrap gap-2">
+                                            {exp.tags.map((t) => (
+                                                <span key={t} className="chip">
+                                                    {t}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </SpotlightCard>
+                                </Reveal>
+                            </li>
                         ))}
-                    </div>
+                    </ol>
                 </div>
             </div>
-        </motion.section>
+        </section>
     );
 }

@@ -1,129 +1,155 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Image from "next/image";
-const highlights = [
-    "Software Engineering @ ASTU · Expected graduation 2026",
-    "Product-focused UI/UX designer",
-    "Hands-on with real-time systems & mobile",
-];
+import { useEffect, useState } from "react";
+import { focusAreas, profile } from "@/lib/data";
+import { GraduationCap, MapPin } from "./ui/Icons";
+import { SpotlightCard } from "./ui/Interactive";
+import { Reveal } from "./ui/Reveal";
+import { SectionHeading } from "./ui/SectionHeading";
 
-const focusAreas = [
-    { title: "Design systems", detail: "Token-driven, consistent, accessible" },
-    { title: "Engineering", detail: "Next.js, React Native, TypeScript" },
-    { title: "Collaboration", detail: "Clear handoffs, rapid iteration" },
-];
+function LocalClock() {
+    const [now, setNow] = useState<string>("--:--:--");
+    useEffect(() => {
+        const fmt = new Intl.DateTimeFormat("en-GB", {
+            timeZone: profile.timezone,
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+        });
+        const tick = () => setNow(fmt.format(new Date()));
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+    }, []);
+    return <span className="tabular-nums">{now}</span>;
+}
+
+const focusIcons = ["◆", "⌘", "✦"];
 
 export default function About() {
     return (
-        <motion.section
-            id="about"
-            className="section-padding bg-base-100"
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.3 }}
-            transition={{ duration: 0.65, ease: "easeOut" }}
-        >
-            <div className="container-shell">
-                <div className="mb-12 space-y-3 text-left max-w-3xl mx-auto lg:mx-0">
-                    <p className="pill w-fit">About</p>
-                    <h2 className="text-3xl md:text-4xl font-display font-bold">
-                        Bridging design craft with engineering discipline
-                    </h2>
-                    <p className="text-base-content/80 max-w-2xl">
-                        I architect experiences end-to-end: research, UX flows,
-                        visual systems, and production-grade code that scales
-                        gracefully.
-                    </p>
-                </div>
+        <section id="about" className="section">
+            <div className="shell">
+                <SectionHeading
+                    index="01"
+                    eyebrow="About"
+                    title="Where design craft meets"
+                    accent="engineering discipline."
+                    description="I work end-to-end: research, UX flows, visual systems, and production code that holds up as the product grows."
+                />
 
-                <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        viewport={{ once: true }}
-                        className="relative"
-                    >
-                        <div className="absolute -inset-4 bg-gradient-to-br from-primary/15 via-secondary/10 to-accent/15 blur-3xl" />
-                        <div className="relative overflow-hidden rounded-2xl border border-base-200 shadow-ring bg-base-100">
+                <div className="grid gap-4 lg:grid-cols-12">
+                    {/* Statement */}
+                    <Reveal className="lg:col-span-7">
+                        <SpotlightCard className="flex h-full flex-col justify-between p-8 md:p-10">
+                            <p className="font-display text-2xl font-medium leading-snug tracking-tight md:text-[2rem] md:leading-[1.2]">
+                                From prototype to production, I care about{" "}
+                                <span className="text-gradient">usable flows</span>,
+                                resilient architecture and{" "}
+                                <span className="font-serif italic font-normal">
+                                    purposeful
+                                </span>{" "}
+                                visuals.
+                            </p>
+                            <p className="mt-8 max-w-xl leading-relaxed text-muted">
+                                I work closely with founders and teams to test ideas
+                                early and launch with confidence. Every pixel and every
+                                line of code is there to serve the people using the
+                                product.
+                            </p>
+                        </SpotlightCard>
+                    </Reveal>
+
+                    {/* Photo */}
+                    <Reveal delay={0.1} className="lg:col-span-5 lg:row-span-2">
+                        <div className="card group relative h-full min-h-[22rem] overflow-hidden">
                             <Image
-                                src="/assets/photo-experience.jpg"
-                                alt="Working session"
-                                width={900}
-                                height={700}
-                                className="w-full h-auto object-cover"
-                                priority
-                                unoptimized
+                                src={profile.workPhoto}
+                                alt="Biruk working on code at his desk"
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 40vw"
+                                className="object-cover object-[72%_center] transition-transform duration-[1.2s] ease-out group-hover:scale-105"
                             />
-                            <div className="absolute left-4 top-4 sm:left-6 sm:top-6 glass-panel rounded-xl p-3 sm:p-4 max-w-[72%] sm:max-w-xs">
-                                <p className="text-[11px] sm:text-sm text-base-content/60">
-                                    Based in
-                                </p>
-                                <p className="text-base sm:text-lg font-semibold">
-                                    Adama, Ethiopia
-                                </p>
-                                <p className="text-xs sm:text-sm text-base-content/60 mt-2">
-                                    Blending East African creativity with global
-                                    product standards.
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/10" />
+                            <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+                                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
+                                Heads-down mode
+                            </div>
+                            <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                                <p className="font-serif text-3xl italic">
+                                    &ldquo;Ship it, then make it sing.&rdquo;
                                 </p>
                             </div>
                         </div>
-                    </motion.div>
+                    </Reveal>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.1 }}
-                        viewport={{ once: true }}
-                        className="space-y-6"
-                    >
-                        <p className="text-lg text-base-content/80">
-                            From prototypes to production, I obsess over usable
-                            flows, resilient architecture, and purposeful
-                            visuals. I collaborate closely with founders and
-                            teams to de-risk ideas and launch confidently.
-                        </p>
+                    {/* Location + clock */}
+                    <Reveal delay={0.15} className="lg:col-span-4">
+                        <SpotlightCard className="relative h-full overflow-hidden p-7">
+                            <div className="flex items-center gap-2 text-sm text-muted">
+                                <MapPin className="h-4 w-4" /> Based in
+                            </div>
+                            <p className="mt-2 font-display text-2xl font-semibold tracking-tight">
+                                {profile.location}
+                            </p>
+                            <p className="mt-6 font-mono text-3xl font-medium text-fg/90">
+                                <LocalClock />
+                            </p>
+                            <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted">
+                                Local time · GMT+3
+                            </p>
+                            {/* orbit decoration */}
+                            <div aria-hidden className="absolute -bottom-16 -right-16 h-48 w-48">
+                                <div className="absolute inset-0 rounded-full border border-line" />
+                                <div className="absolute inset-6 rounded-full border border-line" />
+                                <div className="absolute inset-12 rounded-full border border-primary/40" />
+                                <div className="absolute inset-0 animate-spin-slow">
+                                    <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_16px_hsl(var(--primary))]" />
+                                </div>
+                            </div>
+                        </SpotlightCard>
+                    </Reveal>
 
-                        <div className="space-y-3">
-                            {highlights.map((item) => (
-                                <motion.div
-                                    key={item}
-                                    whileHover={{ y: -3, scale: 1.01 }}
-                                    className="flex items-center gap-3 rounded-xl bg-base-200 px-4 py-3 border border-base-300"
-                                >
-                                    <span className="h-2 w-2 rounded-full bg-primary" />
-                                    <p className="text-base text-base-content/80">
-                                        {item}
-                                    </p>
-                                </motion.div>
-                            ))}
-                        </div>
+                    {/* Education */}
+                    <Reveal delay={0.2} className="lg:col-span-3">
+                        <SpotlightCard className="flex h-full flex-col justify-between p-7">
+                            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+                                <GraduationCap className="h-5 w-5" />
+                            </span>
+                            <div className="mt-8">
+                                <p className="text-sm text-muted">Education</p>
+                                <p className="mt-1 font-display text-lg font-semibold leading-snug">
+                                    B.Sc. Software Engineering
+                                </p>
+                                <p className="mt-1 text-sm text-muted">
+                                    ASTU · Graduated 2026
+                                </p>
+                            </div>
+                        </SpotlightCard>
+                    </Reveal>
 
-                        <div className="grid sm:grid-cols-3 gap-4">
-                            {focusAreas.map((focus) => (
-                                <motion.div
-                                    key={focus.title}
-                                    whileHover={{ y: -4, scale: 1.02 }}
-                                    transition={{
-                                        type: "spring",
-                                        stiffness: 220,
-                                        damping: 18,
-                                    }}
-                                    className="glass-panel rounded-xl p-4 border border-base-200 shadow-ring"
-                                >
-                                    <p className="text-sm text-primary font-semibold">
-                                        {focus.title}
-                                    </p>
-                                    <p className="text-sm text-base-content/70 mt-2">
-                                        {focus.detail}
-                                    </p>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </motion.div>
+                    {/* Focus areas */}
+                    {focusAreas.map((f, i) => (
+                        <Reveal key={f.title} delay={0.1 + i * 0.08} className="lg:col-span-4">
+                            <SpotlightCard className="group h-full p-7">
+                                <div className="flex items-center justify-between">
+                                    <span className="grid h-11 w-11 place-items-center rounded-2xl border border-line bg-subtle text-lg text-primary transition-transform duration-500 group-hover:rotate-[20deg] group-hover:scale-110">
+                                        {focusIcons[i]}
+                                    </span>
+                                    <span className="font-mono text-xs text-muted">
+                                        0{i + 1}
+                                    </span>
+                                </div>
+                                <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">
+                                    {f.title}
+                                </h3>
+                                <p className="mt-2 text-muted">{f.detail}</p>
+                            </SpotlightCard>
+                        </Reveal>
+                    ))}
                 </div>
             </div>
-        </motion.section>
+        </section>
     );
 }

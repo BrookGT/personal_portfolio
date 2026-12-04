@@ -1,101 +1,55 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-type Theme = "dark" | "light" | "system";
+type Theme = "dark" | "light";
 
-type ThemeProviderProps = {
-    children: React.ReactNode;
-    defaultTheme?: Theme;
-    storageKey?: string;
-    attribute?: string;
-    enableSystem?: boolean;
-    disableTransitionOnChange?: boolean;
-};
+export const THEME_KEY = "bg-theme";
 
-type ThemeProviderState = {
-    theme: Theme;
-    setTheme: (theme: Theme) => void;
-    toggleTheme: () => void;
-};
+/** Runs before paint (inlined in <head>) so the correct theme shows with no flash. */
+export const themeScript = `(function(){try{var t=localStorage.getItem('${THEME_KEY}');if(t!=='light'&&t!=='dark'){t='dark'}document.documentElement.classList.toggle('dark',t==='dark')}catch(e){document.documentElement.classList.add('dark')}})()`;
 
-const initialState: ThemeProviderState = {
-    theme: "system",
-    setTheme: () => null,
-    toggleTheme: () => null,
-};
+const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void }>({
+    theme: "dark",
+    toggleTheme: () => {},
+});
 
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
-
-export function ThemeProvider({
-    children,
-    defaultTheme = "system",
-    storageKey = "vite-ui-theme",
-    attribute = "data-theme",
-    enableSystem = true,
-    disableTransitionOnChange = false,
-    ...props
-}: ThemeProviderProps) {
-    const [theme, setTheme] = useState<Theme>(defaultTheme);
-    const [mounted, setMounted] = useState(false);
-
-    // Only access localStorage after component is mounted
-    useEffect(() => {
-        const storedTheme = localStorage.getItem(storageKey) as Theme;
-        if (storedTheme) {
-            setTheme(storedTheme);
-        }
-        setMounted(true);
-    }, [storageKey]);
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+    const [theme, setTheme] = useState<Theme>("dark");
 
     useEffect(() => {
-        if (!mounted) return;
+        setTheme(
+            document.documentElement.classList.contains("dark") ? "dark" : "light",
+        );
+    }, []);
 
-        const root = window.document.documentElement;
-        root.classList.remove("light", "dark");
-
-        if (theme === "system" && enableSystem) {
-            const systemTheme = window.matchMedia(
-                "(prefers-color-scheme: dark)"
-            ).matches
-                ? "dark"
-                : "light";
-            root.classList.add(systemTheme);
-            root.setAttribute(attribute, systemTheme);
-            return;
+    const toggleTheme = useCallback(() => {
+        const next: Theme = theme === "dark" ? "light" : "dark";
+        const apply = () => {
+            document.documentElement.classList.toggle("dark", next === "dark");
+            localStorage.setItem(THEME_KEY, next);
+            setTheme(next);
+        };
+        // Smooth cross-fade where the View Transitions API is supported.
+        const doc = document as Document & {
+            startViewTransition?: (cb: () => void) => unknown;
+        };
+        if (
+            doc.startViewTransition &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+            doc.startViewTransition(apply);
+        } else {
+            apply();
         }
-
-        root.classList.add(theme);
-        root.setAttribute(attribute, theme);
-    }, [theme, attribute, enableSystem, mounted]);
-
-    const value = {
-        theme,
-        setTheme: (theme: Theme) => {
-            if (!mounted) return;
-            localStorage.setItem(storageKey, theme);
-            setTheme(theme);
-        },
-        toggleTheme: () => {
-            if (!mounted) return;
-            const newTheme = theme === "light" ? "dark" : "light";
-            localStorage.setItem(storageKey, newTheme);
-            setTheme(newTheme);
-        },
-    };
+    }, [theme]);
 
     return (
-        <ThemeProviderContext.Provider {...props} value={value}>
-            {children}
-        </ThemeProviderContext.Provider>
+        <ThemeContext.Provider value={{ theme, toggleTheme }}>
+            <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        </ThemeContext.Provider>
     );
 }
 
-export const useTheme = () => {
-    const context = useContext(ThemeProviderContext);
-
-    if (context === undefined)
-        throw new Error("useTheme must be used within a ThemeProvider");
-
-    return context;
-};
+export const useTheme = () => useContext(ThemeContext);
