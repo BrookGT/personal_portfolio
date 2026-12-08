@@ -9,7 +9,7 @@ export const profile = {
     location: "Addis Ababa, Ethiopia",
     timezone: "Africa/Addis_Ababa",
     email: "birukgebisa7@gmail.com",
-    portrait: "/img/photo6.webp",
+    portrait: "/img/portrait.webp",
     workPhoto: "/img/photo-experience.webp",
 };
 

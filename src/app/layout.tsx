@@ -46,7 +46,7 @@ export const metadata: Metadata = {
         title,
         description,
         type: "website",
-        images: [{ url: "/img/photo6.webp", width: 415, height: 415 }],
+        images: [{ url: "/img/portrait.webp", width: 900, height: 900 }],
     },
     twitter: { card: "summary", title, description },
 };
